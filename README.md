@@ -1,29 +1,39 @@
-# rss-reader-server MCP Server
+# RSS Reader MCP Server
 
-Simple RSS reader server
+A TypeScript-based MCP server that provides RSS feed reading capabilities for fetching and parsing RSS/Atom feeds from URLs.
 
-This is a TypeScript-based MCP server that implements a simple notes system. It demonstrates core MCP concepts by providing:
+## Overview
 
-- Resources representing text notes with URIs and metadata
-- Tools for creating new notes
-- Prompts for generating summaries of notes
+This MCP server implements RSS feed reading functionality by providing tools to fetch, parse, and extract structured data from RSS and Atom feeds. It uses the `rss-parser` library for robust feed parsing and `axios` for HTTP requests with proper error handling and timeouts.
 
 ## Features
 
-### Resources
-- List and access notes via `note://` URIs
-- Each note has a title, content and metadata
-- Plain text mime type for simple content access
-
 ### Tools
-- `create_note` - Create new text notes
-  - Takes title and content as required parameters
-  - Stores note in server state
+- **`get_items`** - Fetch RSS feed items from a given URL
+  - **Input**: RSS feed URL (required)
+  - **Output**: Structured JSON containing feed metadata and items
+  - **Capabilities**:
+    - Fetches RSS/Atom feeds with 10-second timeout
+    - Parses standard RSS fields (title, link, description, pubDate, author, etc.)
+    - Extracts custom fields (media content, thumbnails, encoded content)
+    - Handles categories and enclosures
+    - Provides comprehensive error handling for network and parsing issues
 
-### Prompts
-- `summarize_notes` - Generate a summary of all stored notes
-  - Includes all note contents as embedded resources
-  - Returns structured prompt for LLM summarization
+### Supported Feed Formats
+- RSS 2.0
+- RSS 1.0 (RDF)
+- Atom feeds
+- Custom fields including:
+  - Media content and thumbnails
+  - Dublin Core creator fields
+  - Content-encoded fields
+
+### Error Handling
+- URL validation
+- Network timeout handling (10 seconds)
+- HTTP error status handling
+- RSS parsing error handling
+- Comprehensive error messages for debugging
 
 ## Development
 
@@ -53,13 +63,39 @@ On Windows: `%APPDATA%/Claude/claude_desktop_config.json`
 {
   "mcpServers": {
     "rss-reader-server": {
-      "command": "/path/to/rss-reader-server/build/index.js"
+      "command": "node",
+      "args": ["/path/to/rss-reader-server/build/index.js"]
     }
   }
 }
 ```
 
-### Debugging
+## Usage Example
+
+Once connected, you can use the `get_items` tool to fetch RSS feed items:
+
+```
+Tool: get_items
+Input: { "url": "https://example.com/feed.xml" }
+```
+
+The server will return a structured JSON response containing:
+- Feed URL
+- Total item count
+- Array of feed items with:
+  - Title, link, description
+  - Publication date and author
+  - Categories (if available)
+  - Enclosure information (for podcasts/media)
+
+## Dependencies
+
+- **@modelcontextprotocol/sdk**: MCP protocol implementation
+- **rss-parser**: RSS/Atom feed parsing
+- **axios**: HTTP client for fetching feeds
+- **zod**: Runtime type validation
+
+## Debugging
 
 Since MCP servers communicate over stdio, debugging can be challenging. We recommend using the [MCP Inspector](https://github.com/modelcontextprotocol/inspector), which is available as a package script:
 
@@ -68,3 +104,14 @@ npm run inspector
 ```
 
 The Inspector will provide a URL to access debugging tools in your browser.
+
+## Error Responses
+
+The server provides detailed error messages for common issues:
+- Invalid URL format
+- Network connectivity problems
+- HTTP errors (404, 500, etc.)
+- Request timeouts
+- RSS parsing failures
+
+All errors are returned in a structured format with descriptive messages to help with troubleshooting.
