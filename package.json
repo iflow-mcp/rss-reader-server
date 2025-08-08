@@ -1,8 +1,7 @@
 {
-  "name": "rss-reader-server",
+  "name": "@iflow-mcp/rss-reader-server",
   "version": "0.1.0",
   "description": "Simple RSS reader server",
-  "private": true,
   "type": "module",
   "bin": {
     "rss-reader-server": "./build/index.js"
